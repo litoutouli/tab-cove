@@ -62,13 +62,6 @@ TabCove is local-first:
 - No browsing data is uploaded to a server.
 - Quick link and tab favicons are loaded from Google's favicon service.
 
-## Credits
-
-TabCove is an iteration on the Tab Out idea and codebase originally created by [Zara Zhang](https://github.com/zarazhangrui/tab-out), with additional work from the Tab Out 2.0 fork. This version focuses on a cleaner blue visual direction, simplified branding, and a local Chrome extension workflow.
-
-## License
-
-License is not finalized yet. Before publishing publicly, confirm the original project's license and choose the license you want for TabCove.
 
 ---
 
