@@ -33,15 +33,14 @@ No account, no server, no build step. Everything runs locally in your browser wi
 The folder you select should contain `manifest.json`. For this project, that means selecting:
 
 ```text
-TabCove-main/extension
+extension/
 ```
 
 ## Project Structure
 
 ```text
-TabCove-main/
+tab-cove/
   README.md
-  GITHUB_SETUP.md
   extension/
     manifest.json
     index.html
@@ -99,5 +98,5 @@ TabCove 是一个 Chrome 新标签页插件，用来整理、保存和关闭浏�
 需要选择的目录是：
 
 ```text
-TabCove-main/extension
+extension/
 ```
