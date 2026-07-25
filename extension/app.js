@@ -867,6 +867,7 @@ function renderDomainCard(group) {
     const count    = urlCounts[tab.url];
     const dupeTag  = count > 1 ? ` <span class="chip-dupe-badge">(${count}x)</span>` : '';
     const chipClass = count > 1 ? ' chip-has-dupes' : '';
+    const closeTitle = count > 1 ? `Close all ${count} copies` : 'Close this tab';
     const safeUrl   = (tab.url || '').replace(/"/g, '&quot;');
     const safeTitle = label.replace(/"/g, '&quot;');
     let domain = '';
@@ -879,7 +880,7 @@ function renderDomainCard(group) {
         <button class="chip-action chip-save" data-action="defer-single-tab" data-tab-url="${safeUrl}" data-tab-title="${safeTitle}" title="Save for later">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg>
         </button>
-        <button class="chip-action chip-close" data-action="close-single-tab" data-tab-url="${safeUrl}" title="Close this tab">
+        <button class="chip-action chip-close" data-action="close-tab-row" data-tab-url="${safeUrl}" title="${closeTitle}">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
         </button>
       </div>
@@ -1660,16 +1661,17 @@ document.addEventListener('click', async (e) => {
     return;
   }
 
-  // ---- Close a single tab ----
-  if (action === 'close-single-tab') {
+  // ---- Close a displayed tab row, including every exact-URL copy ----
+  if (action === 'close-tab-row') {
     e.stopPropagation(); // don't trigger parent chip's focus-tab
     const tabUrl = actionEl.dataset.tabUrl;
     if (!tabUrl) return;
 
-    // Close the tab in Chrome directly
+    // Duplicate tabs are collapsed into one row, so the row's close action
+    // closes every tab represented by that row.
     const allTabs = await chrome.tabs.query({});
-    const match   = allTabs.find(t => t.url === tabUrl);
-    if (match) await chrome.tabs.remove(match.id);
+    const tabIds  = allTabs.filter(t => t.url === tabUrl).map(t => t.id);
+    if (tabIds.length > 0) await chrome.tabs.remove(tabIds);
     await fetchOpenTabs();
 
     playCloseSound();
@@ -1699,7 +1701,7 @@ document.addEventListener('click', async (e) => {
     const statTabs = document.getElementById('statTabs');
     if (statTabs) statTabs.textContent = openTabs.length;
 
-    showToast('Tab closed');
+    showToast(`Closed ${tabIds.length} tab${tabIds.length !== 1 ? 's' : ''}`);
     return;
   }
 
